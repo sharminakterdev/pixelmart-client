@@ -122,7 +122,7 @@ export default function Navbar(props: NavbarProps) {
                 <DropdownMenuItem
                   render={
                     <Link
-                    href={dashboardByRole[currentUser.role]}
+                      href={dashboardByRole[currentUser.role]}
                     />
                   }
                   className="min-h-10 cursor-pointer gap-2 rounded-xl px-3 py-2.5 text-sm text-[#514a43] focus:bg-[#faf7f2]"
