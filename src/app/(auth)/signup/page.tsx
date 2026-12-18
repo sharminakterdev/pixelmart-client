@@ -2,23 +2,62 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
   Eye,
   EyeOff,
+  LoaderCircle,
   LockKeyhole,
   Mail,
   Sparkles,
   UserRound,
 } from "lucide-react";
 import BrandMark from "@/components/shared/BrandMark";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setIsSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+
+    try {
+      const { error } = await authClient.signUp.email({
+        name: String(formData.get("name")),
+        email: String(formData.get("email")),
+        password: String(formData.get("password")),
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      toast.add({
+        title: "Account created",
+        description: "Welcome to PixelMart.",
+        type: "success",
+      });
+      router.push("/");
+    } catch (error) {
+      toast.add({
+        title: "Couldn't create your account",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Please check your details and try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -185,14 +224,25 @@ export default function SignUpPage() {
 
               <button
                 type="submit"
-                className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ed6839] px-5 text-sm font-semibold text-white shadow-lg shadow-[#ed6839]/20 transition hover:bg-[#d9572b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ed6839]"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ed6839] px-5 text-sm font-semibold text-white shadow-lg shadow-[#ed6839]/20 transition hover:bg-[#d9572b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ed6839] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Create account
-                <ArrowRight
-                  aria-hidden="true"
-                  size={17}
-                  className="transition-transform group-hover:translate-x-1"
-                />
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle aria-hidden="true" size={17} className="animate-spin" />
+                    Creating account...
+                  </>
+                ) : (
+                  <>
+                    Create account
+                    <ArrowRight
+                      aria-hidden="true"
+                      size={17}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </>
+                )}
               </button>
             </form>
 

@@ -1,0 +1,31 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { MongoClient } from 'mongodb';
+
+const client = new MongoClient(process.env.MONGODB_URI as string);
+const db = client.db("pixelmart");
+export const auth = betterAuth({
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: true,
+        defaultValue: "buyer",
+        input: false,
+      },
+    },
+  },
+  database: mongodbAdapter(db, {
+    client,
+  }),
+  emailAndPassword: { 
+    enabled: true, 
+  }, 
+  socialProviders: { 
+    github: { 
+      clientId: process.env.GITHUB_CLIENT_ID as string, 
+      clientSecret: process.env.GITHUB_CLIENT_SECRET as string, 
+    }, 
+  }, 
+});
